@@ -602,26 +602,84 @@ cualquiera, lee el punto 12: hay tres decisiones que vienen de medir el contrast
 
 ---
 
-## 8. Hacer que el formulario envíe correos de verdad
+## 8. Hacer que el formulario envíe de verdad
 
-**Ahora mismo el formulario NO envía nada.** Abre el programa de correo del visitante con el
-mensaje ya redactado, y es él quien tiene que pulsar Enviar. Con la web ya publicada, esto es lo
-más urgente que queda por arreglar.
+**Ahora mismo los formularios NO envían nada.** Abren el programa de correo del visitante con el
+mensaje ya redactado, y es él quien tiene que pulsar Enviar. Con la web publicada, esto es lo más
+urgente que queda.
 
-Son cinco minutos y **no hay que tocar código**:
+El código ya está preparado: en cuanto `data-endpoint` tenga una dirección, la web manda el
+formulario por detrás y el visitante ve «Hemos recibido tu consulta» sin salir de la página. Solo
+falta instalar el script que lo recibe.
 
-1. Entra en <https://formspree.io> y crea una cuenta gratuita con
-   `conseil.guineen.espagne@gmail.com`.
-2. Crea un formulario nuevo. Te dará una dirección del estilo
-   `https://formspree.io/f/xxxxxxxx`.
-3. Abre `contacto.html`, busca `data-endpoint=""` y pega ahí esa dirección:
-   `data-endpoint="https://formspree.io/f/xxxxxxxx"`.
-4. Sube el cambio. A partir de ese momento los mensajes llegan al correo del Consejo y el
-   visitante ve «Hemos recibido tu consulta» sin salir de la web.
+### Por qué un script de Google y no Formspree
 
-El plan gratuito da 50 mensajes al mes, que para empezar sobra.
+Se valoró Formspree —es más rápido de poner— y se descartó por dos razones:
 
-### Mientras tanto
+- **El formulario de inscripción alimenta el repertorio de entidades.** Si las solicitudes viven
+  solo en una bandeja de entrada, un correo borrado es una entidad perdida y nadie se entera de
+  que faltaba. El script guarda cada envío como una fila en una hoja de cálculo, con fecha, y el
+  correo pasa a ser solo el aviso.
+- **No entra ningún proveedor nuevo.** Los datos se quedan en la cuenta de Google del Consejo,
+  que ya es su correo. Con un servicio externo habría que nombrarlo como encargado del
+  tratamiento en `privacidad.html` y firmar su contrato.
+
+A cambio, la instalación son quince minutos en vez de cinco. El script está en
+`dev/apps-script/formulario.gs`, versionado en el repo para que no viva únicamente pegado dentro
+de Google.
+
+### Instalación
+
+Todo esto se hace **con la cuenta del Consejo** (`conseil.guineen.espagne@gmail.com`), no con una
+cuenta personal ni de DuoWave: si la cuenta dueña del script se pierde, el formulario deja de
+entregar y no avisa.
+
+1. Crear una hoja de cálculo nueva en Google Drive. Llamarla, por ejemplo,
+   «Formularios web CGE-ES».
+2. En esa hoja: **Extensiones → Apps Script**. Borrar lo que haya en el editor y pegar entero el
+   contenido de `dev/apps-script/formulario.gs`. Guardar.
+3. **Implementar → Nueva implementación**. Elegir el tipo **Aplicación web** y poner:
+
+   | Campo | Valor |
+   |---|---|
+   | Ejecutar como | **Yo** (la cuenta del Consejo) |
+   | Quién tiene acceso | **Cualquier usuario** |
+
+   Esas dos son las que importan. Con «Solo yo» en el segundo campo el formulario no entrega
+   nada, porque el visitante no tiene cuenta de Google.
+4. Google pedirá autorizar el script —es el permiso para escribir en la hoja y enviar correo en
+   nombre de la cuenta—. Avisará de que la aplicación «no está verificada»: es normal en un
+   script propio. Hay que entrar en **Configuración avanzada → Ir a (nombre del proyecto)**.
+5. Copiar la URL que da al terminar. Acaba en `/exec`.
+6. Pegar esa misma URL en los dos formularios, en el atributo `data-endpoint`:
+   - `contacto.html`, línea del `<form>`
+   - `inscribir-entidad.html`, línea del `<form>`
+7. Subir el cambio y probar los dos formularios en la web publicada.
+
+### Comprobar que funciona
+
+- **Abrir la URL `/exec` en el navegador** debe devolver `{"ok":true,...}`. Si da una pantalla de
+  error, la implementación no está bien hecha; repasar el paso 3.
+- **Enviar el formulario de contacto** desde la web: debe aparecer una fila en la hoja
+  «Contacto» y un correo en el buzón del Consejo. El correo lleva *responder a* puesto en la
+  dirección del visitante, así que se le contesta con el botón de responder.
+- **Enviar el de inscripción**: fila en la hoja «Entidades». Son dos hojas distintas a propósito;
+  el campo oculto `_formulario` de cada formulario es lo que decide a cuál va.
+
+Si algo falla, el panel de Apps Script tiene un apartado **Ejecuciones** con el error de cada
+envío. El visitante, por su parte, ve el aviso de que no se ha podido enviar junto con la
+dirección a la que escribir directamente, así que un fallo no deja a nadie sin salida.
+
+### Al cambiar el script
+
+Guardar en el editor **no basta**: la URL seguiría sirviendo el código viejo. Hay que ir a
+**Implementar → Gestionar implementaciones**, editar la que hay y poner Versión: **Nueva**.
+
+Para añadir un campo al formulario: ponerlo en el HTML con su `name` y añadir una línea en
+`COLUMNAS`, dentro del script. Un campo que llegue sin estar en `COLUMNAS` no se pierde —se
+guarda al final de la fila, en la columna «Otros»— pero se queda sin cabecera propia.
+
+### Mientras no esté instalado
 
 El método actual tiene un fallo que no se ve: **`mailto:` no avisa de si ha funcionado**. En un
 móvil sin aplicación de correo configurada —que es medio público— al pulsar «Enviar mensaje» no
@@ -632,7 +690,7 @@ el mensaje, y ofrece un botón para copiarlo. Y si el navegador bloquea el porta
 se convierte en un cuadro con el mensaje entero ya seleccionado, para copiarlo a mano. **Lo que
 no puede pasar es que el visitante pulse algo y no ocurra nada.**
 
-Eso es un parche, no la solución. La solución es el endpoint de arriba.
+Eso es un parche, no la solución. La solución es instalar el script.
 
 ---
 

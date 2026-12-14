@@ -95,13 +95,21 @@
             usando el texto de sus etiquetas, así que para añadir o quitar
             un campo basta con tocar este HTML.
 
-            Para que los mensajes lleguen al buzón en vez de abrir el
-            programa de correo del visitante, pega la dirección de Formspree
-            en data-endpoint, igual que en contacto.html. Ver README,
-            punto 8.
+            Para que las solicitudes lleguen al buzón —y queden guardadas—
+            en vez de abrir el programa de correo del visitante, pega en
+            data-endpoint la URL del script de Google, la misma que en
+            contacto.html. Ver README, punto 8.
+
+            Este formulario alimenta el repertorio de entidades, así que los
+            envíos se guardan en la hoja «Entidades»: una solicitud que solo
+            viva en un correo se pierde el día que se borre el correo.
           -->
           <form class="formulario" data-formulario data-endpoint=""
                 data-asunto="Inscripción de entidad" novalidate>
+
+            <!-- Le dice al script a qué hoja va. Sin esto todo
+                 caería en «Contacto». -->
+            <input type="hidden" name="_formulario" value="entidad">
 
             <div class="campo--doble">
               <div class="campo">

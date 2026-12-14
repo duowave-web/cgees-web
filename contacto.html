@@ -90,14 +90,21 @@
           <!--
             ENVÍO DEL FORMULARIO
             ────────────────────
-            Por defecto el formulario abre el programa de correo del usuario con el mensaje
-            ya redactado (funciona sin configurar nada).
+            data-endpoint vacío = el formulario abre el programa de correo del
+            visitante con el mensaje ya redactado. Funciona sin configurar
+            nada, pero no entrega: es el visitante quien tiene que pulsar
+            Enviar, y en un móvil sin correo configurado no pasa nada.
 
-            Para recibir los mensajes directamente en la bandeja de entrada, crea un formulario
-            gratuito en https://formspree.io (o activa Netlify Forms) y pega la URL del endpoint
-            en el atributo data-endpoint de aquí abajo. Ver README.md.
+            Para que los mensajes lleguen al buzón del Consejo hay que pegar
+            aquí la URL del script de Google (la que acaba en /exec). El script
+            está en dev/apps-script/formulario.gs y se instala siguiendo el
+            punto 8 del README. Guarda además cada envío en una hoja.
           -->
           <form class="formulario" data-formulario data-endpoint="" novalidate>
+
+            <!-- Le dice al script a qué hoja va. Sin esto todo
+                 caería en «Contacto». -->
+            <input type="hidden" name="_formulario" value="contacto">
 
             <div class="campo--doble">
               <div class="campo">

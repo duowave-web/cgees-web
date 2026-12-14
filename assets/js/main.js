@@ -1826,13 +1826,28 @@
       boton.disabled = true;
       aviso.removeAttribute('data-estado');
 
+      /* Se manda urlencoded y no FormData a propósito. Apps Script solo
+         rellena `e.parameter` con urlencoded: con multipart llega todo vacío.
+         Y las dos cuentan como petición «simple», así que el navegador no
+         manda un OPTIONS previo, que Apps Script no sabe contestar. */
+      var cuerpo = new URLSearchParams();
+      new FormData(form).forEach(function (v, k) { cuerpo.append(k, v); });
+
       fetch(endpoint, {
         method: 'POST',
         headers: { 'Accept': 'application/json' },
-        body: new FormData(form)
+        body: cuerpo
       })
         .then(function (r) {
           if (!r.ok) throw new Error('respuesta ' + r.status);
+          /* Apps Script contesta 200 aunque haya fallado por dentro —no puede
+             devolver otro código—, así que el resultado viene en el JSON. Los
+             servicios tipo Formspree devuelven otra cosa: ahí no hay ningún
+             `ok:false` que mirar y el 200 ya vale. */
+          return r.json().catch(function () { return null; });
+        })
+        .then(function (d) {
+          if (d && d.ok === false) throw new Error(d.error || 'rechazado');
           form.reset();
           aviso.setAttribute('data-estado', 'ok');
           aviso.textContent = msg('form.ok',
