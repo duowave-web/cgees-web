@@ -291,12 +291,51 @@ titular más largo, una pantalla muy baja— el hero se estira en lugar de recor
 `100svh`, no `100vh`, porque en móvil `vh` no descuenta la barra del navegador y da un salto
 al hacer scroll; la línea con `vh` que va justo antes es el respaldo para navegadores viejos.
 
-**El bucle es de ida y vuelta**: el vídeo va seguido de sí mismo al revés, así que el último
-fotograma es igual al primero y el salto del loop no se ve. Medido: los dos fotogramas se
-diferencian en 2,8 sobre 255. Si se cambia el vídeo hay que volver a generarlo así; el comando
-está en el historial de commits.
+**El bucle es de ida y vuelta**: el vídeo va seguido de sí mismo al revés, así que el salto del
+loop no se ve. El original son 240 fotogramas; el bucle son 478 —la ida entera más la vuelta
+sin sus dos extremos, que repetirían el fotograma del giro y el del reinicio—.
 
-Pesa 1 MB: 20 segundos, sin audio y recomprimido desde los 3,4 MB del original.
+### El original, y por qué importa
+
+El máster está en `dev/video-original/hero-fondo-ORIGINAL.mp4` (1280x720, 24 fps, 10 s,
+2,8 Mbps). Ojo: **`dev/` sí se publica**. No hay workflow de despliegue y con `.nojekyll`
+GitHub Pages sirve la rama entera, así que el máster queda accesible por su URL igual que los
+scripts de `dev/`. No hay nada delicado en ellos y nada enlaza a la carpeta, pero conviene
+saberlo antes de dejar ahí cualquier cosa que no deba ser pública.
+
+Está ahí porque ya se perdió una vez y salió caro. El vídeo que se servía se fue recomprimiendo
+compresión sobre compresión para bajar peso —`509668d`, «el vídeo del hero, a la mitad:
+999 → 428 KB»— hasta quedarse en **172 kbps**, una décima parte de lo que pide un 720p. Los
+árboles se habían disuelto en manchas verdes y la tierra roja había perdido la textura. Como el
+original ya no estaba a mano, no había forma de arreglarlo: de un archivo comprimido no se
+recupera el detalle, y subirlo de resolución solo agranda los bloques.
+
+**Nunca se reencodea desde `assets/video/`. Siempre desde el máster.**
+
+### Volver a generarlo
+
+Las dos versiones salen del mismo máster. El `<source>` de WebM va primero en `index.html`: el
+navegador se queda con el primero que entiende, así que casi todos descargan solo el WebM y el
+MP4 queda para los Safari antiguos.
+
+```bash
+PP="[0:v]split=2[a][b];[b]reverse,trim=start_frame=1:end_frame=239,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1:a=0[v]"
+ffmpeg -i dev/video-original/hero-fondo-ORIGINAL.mp4 -filter_complex "$PP" -map "[v]" -an \
+  -c:v libvpx-vp9 -crf 34 -b:v 0 -row-mt 1 -cpu-used 1 -pix_fmt yuv420p \
+  assets/video/hero-fondo.webm
+ffmpeg -i dev/video-original/hero-fondo-ORIGINAL.mp4 -filter_complex "$PP" -map "[v]" -an \
+  -c:v libx264 -crf 26 -preset veryslow -pix_fmt yuv420p -profile:v high -level 4.0 \
+  -movflags +faststart assets/video/hero-fondo.mp4
+```
+
+El `-an` es obligatorio: un vídeo con pista de audio no arranca solo en ningún navegador.
+`end_frame=239` depende de que el máster tenga 240 fotogramas; si se cambia el vídeo, hay que
+contarlos (`ffprobe -count_frames -select_streams v:0 -show_entries stream=nb_read_frames`).
+
+Pesan ~1,7 MB cada uno, 20 segundos sin audio. Son unas cuatro veces más que los 428 KB de
+antes, pero cada visitante descarga uno solo y aquello se veía pixelado. **El techo de calidad
+es 720p**, que es la resolución del máster: para más haría falta regenerar el vídeo de origen,
+no reencodear este.
 
 ### El móvil
 
