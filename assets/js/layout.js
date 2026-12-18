@@ -342,12 +342,13 @@
             '<div class="pie__legal-izq">' +
               '<p style="margin:0">© <span data-anio></span> ' + SITIO.nombre + ' (' + SITIO.sigla + '). ' +
                 '<span' + i18n('pie.derechos', 'Todos los derechos reservados.') + '</span></p>' +
-              /* La firma de quien ha hecho la web, con las mismas palabras que
-                 el pie de elderechoescrito.es. Solo se traduce la etiqueta:
-                 «DuoWave» es un nombre propio y se queda igual en francés.
+              /* La firma de quien ha hecho la web. Solo se traduce la
+                 etiqueta: «DuoWave» es un nombre propio y se queda igual en
+                 francés. En elderechoescrito.es la misma firma dice
+                 «Desarrollado por DuoWave»; se dejó como estaba.
 
                  ⚠️ Tres cosas del enlace que son de posicionamiento y no de
-                 diseño, razonadas en el CSS del otro proyecto:
+                 diseño, razonadas en el CSS de ese otro proyecto:
                    · Sin rel="nofollow": es un crédito de quien ha hecho el
                      sitio, no un enlace pagado.
                    · Sin target="_blank": no hay motivo para abrir una ventana
