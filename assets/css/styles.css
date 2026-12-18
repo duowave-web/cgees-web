@@ -1358,6 +1358,15 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: .92rem; min-wid
 }
 .pie__legal-enlaces { display: flex; gap: 22px; flex-wrap: wrap; }
 
+/* Copyright y autoría, apilados a la izquierda de la barra legal. */
+.pie__legal-izq { display: flex; flex-direction: column; gap: 7px; }
+/* La autoría hereda el color de la barra legal y no se apaga más. Rebajarla
+   la dejaba en 3,35:1 sobre el azul, por debajo del 4,5:1 que pide la AA a
+   este tamaño. Lo que la hace secundaria es ir en su propia línea, debajo
+   del copyright. El enlace sí destaca: toma el color de `.pie a`, más claro
+   (7,31:1), así que se ve que es un enlace sin necesidad de subrayarlo. */
+.pie__autoria { margin: 0; }
+
 /* --------------------------------------------------------------------------
    19. Prosa (páginas legales)
    -------------------------------------------------------------------------- */

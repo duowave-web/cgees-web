@@ -336,8 +336,20 @@
 
         '<div class="contenedor">' +
           '<div class="pie__legal">' +
-            '<p style="margin:0">© <span data-anio></span> ' + SITIO.nombre + ' (' + SITIO.sigla + '). ' +
-              '<span' + i18n('pie.derechos', 'Todos los derechos reservados.') + '</span></p>' +
+            /* El copyright y la autoría van juntos en un bloque. La barra
+               reparte sus hijos con space-between: si la autoría fuese un
+               tercer hijo suelto, los enlaces legales acabarían en el medio. */
+            '<div class="pie__legal-izq">' +
+              '<p style="margin:0">© <span data-anio></span> ' + SITIO.nombre + ' (' + SITIO.sigla + '). ' +
+                '<span' + i18n('pie.derechos', 'Todos los derechos reservados.') + '</span></p>' +
+              /* La firma de quien ha hecho la web. Solo se traduce la
+                 etiqueta: «DuoWave» es un nombre propio y no se traduce.
+                 Abre en pestaña nueva porque sale de la web del Consejo. */
+              '<p class="pie__autoria">' +
+                '<span' + i18n('pie.autoria', 'Diseño y desarrollo:') + '</span> ' +
+                '<a href="https://duowave.es/" target="_blank" rel="noopener">DuoWave</a>' +
+              '</p>' +
+            '</div>' +
             '<nav class="pie__legal-enlaces" aria-label="Enlaces legales">' +
               '<a href="aviso-legal.html"' + i18n('pie.aviso', 'Aviso legal') + '</a>' +
               '<a href="privacidad.html"' + i18n('pie.privacidad', 'Política de privacidad') + '</a>' +

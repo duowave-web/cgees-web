@@ -76,6 +76,8 @@ fr: {
 "pie.s5": "Actualités et avis",
 "pie.contacto": "Contact",
 "pie.derechos": "Tous droits réservés.",
+/* «DuoWave» no entra aquí: es un nombre propio y va fuera de la clave. */
+"pie.autoria": "Conception et développement :",
 "pie.aviso": "Mentions légales",
 "pie.privacidad": "Politique de confidentialité",
 "pie.cookies": "Cookies",
