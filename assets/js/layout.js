@@ -342,12 +342,21 @@
             '<div class="pie__legal-izq">' +
               '<p style="margin:0">© <span data-anio></span> ' + SITIO.nombre + ' (' + SITIO.sigla + '). ' +
                 '<span' + i18n('pie.derechos', 'Todos los derechos reservados.') + '</span></p>' +
-              /* La firma de quien ha hecho la web. Solo se traduce la
-                 etiqueta: «DuoWave» es un nombre propio y no se traduce.
-                 Abre en pestaña nueva porque sale de la web del Consejo. */
+              /* La firma de quien ha hecho la web, con las mismas palabras que
+                 el pie de elderechoescrito.es. Solo se traduce la etiqueta:
+                 «DuoWave» es un nombre propio y se queda igual en francés.
+
+                 ⚠️ Tres cosas del enlace que son de posicionamiento y no de
+                 diseño, razonadas en el CSS del otro proyecto:
+                   · Sin rel="nofollow": es un crédito de quien ha hecho el
+                     sitio, no un enlace pagado.
+                   · Sin target="_blank": no hay motivo para abrir una ventana
+                     nueva, y obligaría a rel="noopener".
+                   · Dentro del <a> va solo «DuoWave», nunca la frase entera:
+                     el texto del ancla tiene que ser la marca. */
               '<p class="pie__autoria">' +
                 '<span' + i18n('pie.autoria', 'Diseño y desarrollo:') + '</span> ' +
-                '<a href="https://duowave.es/" target="_blank" rel="noopener">DuoWave</a>' +
+                '<a href="https://duowave.es/">DuoWave</a>' +
               '</p>' +
             '</div>' +
             '<nav class="pie__legal-enlaces" aria-label="Enlaces legales">' +
